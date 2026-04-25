@@ -14,10 +14,16 @@ import 'package:todo_app/features/todo/presentation/bloc/todo_bloc.dart';
 
 final sl = GetIt.instance;
 
-Future<void> init() async {
+Future<void> init({String? hivePath}) async {
   // Hive
-  await Hive.initFlutter();
-  Hive.registerAdapter(TodoModelAdapter());
+  if (hivePath != null) {
+    Hive.init(hivePath);
+  } else {
+    await Hive.initFlutter();
+  }
+  if (!Hive.isAdapterRegistered(0)) {
+    Hive.registerAdapter(TodoModelAdapter());
+  }
   final todoBox = await Hive.openBox<TodoModel>(TodoLocalDataSourceImpl.boxName);
 
   // Data Sources
